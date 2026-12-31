@@ -1,0 +1,37 @@
+{
+  "seen": "2026-12-31",
+  "source": {
+    "title": "Standard Job Times for Miscellaneous Maintenance Tasks",
+    "publisher": "US General Services Administration, from Cyclical Maintenance for Historic Buildings, J. Henry Chambers, National Park Service, 1976",
+    "url": "https://www.gsa.gov/real-estate/historic-preservation/historic-preservation-policy-tools/preservation-tools-resources/technical-procedures/standard-job-times-for-miscellaneous-maintenance-tasks",
+    "copy": "https://web.archive.org/web/20250814213755/https://www.gsa.gov/real-estate/historic-preservation/historic-preservation-policy-tools/preservation-tools-resources/technical-procedures/standard-job-times-for-miscellaneous-maintenance-tasks",
+    "note": "On 2026-12-31 the page itself was gone from gsa.gov. We read the copy of 2025-08-14 in the Internet Archive."
+  },
+  "floor": {
+    "note": "Minutes for 1,000 square feet: open, a little furniture, furnished, crowded. The table's words are unobstructed, slightly obstructed, obstructed and heavily obstructed.",
+    "vacuum": { "name": "Vacuum", "minutes": [14, 17, 19, 23], "row": "Vacuum, dry pick-up" },
+    "sweep": { "name": "Sweep", "minutes": [9, 10.5, 12, 16], "row": "Sweeping", "ours": "The page prints 1 for slightly obstructed. That can't be right between 9 and 12, so we use 10.5." },
+    "dustmop": { "name": "Dust mop", "minutes": [7, 9, 12, 16], "row": "Dust mopping" },
+    "mop": { "name": "Damp mop", "minutes": [16, 23, 27, 32], "row": "Damp mopping" },
+    "wetmop": { "name": "Wet mop and rinse", "minutes": [35, 45, 50, 55], "row": "Wet mop and rinse" },
+    "scrub": { "name": "Machine scrub", "minutes": [25, 35, 40, 45], "row": "Machine scrub" },
+    "buff": { "name": "Machine polish", "minutes": [15, 25, 30, 35], "row": "Machine polish" },
+    "strip": { "name": "Strip and wax", "minutes": [100, 120, 140, 180], "row": "Strip and re-wax" }
+  },
+  "each": {
+    "note": "Seconds for one.",
+    "bin": { "name": "Empty bins", "one": "bin", "seconds": 15, "row": "Wastebaskets" },
+    "desk": { "name": "Dust desks", "one": "desk", "seconds": 43, "row": "Desks, medium" },
+    "table": { "name": "Wipe tables and counters", "one": "table", "seconds": 65, "row": "Tables, medium" },
+    "chair": { "name": "Wipe chairs", "one": "chair", "seconds": 22, "row": "Chairs, steno" },
+    "door": { "name": "Spot clean doors", "one": "door", "seconds": 50, "row": "Door (spot wash)" },
+    "glassdoor": { "name": "Clean glass doors, both sides", "one": "glass door", "seconds": 150, "row": "Door (wash both sides)" },
+    "fountain": { "name": "Clean drinking fountains", "one": "fountain", "seconds": 90, "row": "Drinking fountain (cleaning)" },
+    "toilet": { "name": "Clean toilets", "one": "toilet", "seconds": 180, "row": "Commode with partition (cleaning)" },
+    "urinal": { "name": "Clean urinals", "one": "urinal", "seconds": 120, "row": "Urinals (complete cleaning)" },
+    "sink": { "name": "Clean sinks", "one": "sink", "seconds": 120, "row": "Wash basin, soap detergent (cleaning or replenishing)" },
+    "mirror": { "name": "Clean mirrors", "one": "mirror", "seconds": 20, "row": "Mirrors, 25 by 49 inches" },
+    "towel": { "name": "Refill towel and paper holders", "one": "holder", "seconds": 7, "row": "Paper towel dispenser (loading or replenishing)" },
+    "blind": { "name": "Dust blinds", "one": "blind", "seconds": 210, "row": "Venetian blinds" }
+  }
+}

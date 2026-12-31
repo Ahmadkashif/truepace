@@ -1,0 +1,20 @@
+# docker compose up --build, then open http://127.0.0.1:5239
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:${PORT:-5239}:8080"]
+    environment:
+      APP_URL: ${APP_URL:-http://127.0.0.1:${PORT:-5239}}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_SOLO: ${STRIPE_PRICE_SOLO:-}
+      STRIPE_PRICE_CREW: ${STRIPE_PRICE_CREW:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    volumes: ["data:/data"]
+    restart: unless-stopped
+volumes:
+  data:

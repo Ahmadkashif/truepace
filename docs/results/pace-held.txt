@@ -1,0 +1,139 @@
+held: 2000 made-up firms for each row, one building each that the program hasn't seen. Error is the distance from the real hours.
+
+Spread mostly the firm, 0 past jobs
+  starting times as they are     mean error   29.6%  middle   23.9%  short by over 20%:   36.8%
+  one ratio for everything       mean error   29.6%  middle   23.9%  short by over 20%:   36.8%
+  TruePace                       mean error   29.6%  middle   23.9%  short by over 20%:   36.8%
+  80% range held the real hours   80.8%, half of its width   49.9%; over the 1-in-5 line   27.0%
+
+Spread mostly the firm, 1 past jobs
+  starting times as they are     mean error   32.8%  middle   24.8%  short by over 20%:   35.9%
+  your own square feet an hour   mean error   50.1%  middle   37.3%  short by over 20%:   35.0%
+  your job nearest in size       mean error   50.1%  middle   37.3%  short by over 20%:   35.0%
+  one ratio for everything       mean error   18.6%  middle   14.4%  short by over 20%:   16.4%
+  TruePace                       mean error   21.7%  middle   15.6%  short by over 20%:   22.5%
+  80% range held the real hours   88.5%, half of its width   41.5%; over the 1-in-5 line   17.8%
+
+Spread mostly the firm, 3 past jobs
+  starting times as they are     mean error   28.9%  middle   23.2%  short by over 20%:   35.8%
+  your own square feet an hour   mean error   40.5%  middle   30.7%  short by over 20%:   31.9%
+  your job nearest in size       mean error   44.1%  middle   33.1%  short by over 20%:   33.0%
+  one ratio for everything       mean error   15.2%  middle   12.5%  short by over 20%:   11.8%
+  TruePace                       mean error   14.6%  middle   12.5%  short by over 20%:   13.3%
+  80% range held the real hours   94.2%, half of its width   35.7%; over the 1-in-5 line   12.8%
+
+Spread mostly the firm, 5 past jobs
+  starting times as they are     mean error   30.2%  middle   24.4%  short by over 20%:   35.9%
+  your own square feet an hour   mean error   37.6%  middle   29.8%  short by over 20%:   32.4%
+  your job nearest in size       mean error   43.3%  middle   32.2%  short by over 20%:   33.0%
+  one ratio for everything       mean error   13.8%  middle   11.2%  short by over 20%:    9.3%
+  TruePace                       mean error   13.4%  middle   10.9%  short by over 20%:   10.3%
+  80% range held the real hours   94.8%, half of its width   32.9%; over the 1-in-5 line   12.4%
+
+Spread mostly the firm, 10 past jobs
+  starting times as they are     mean error   29.2%  middle   23.6%  short by over 20%:   35.9%
+  your own square feet an hour   mean error   35.1%  middle   27.8%  short by over 20%:   31.6%
+  your job nearest in size       mean error   39.7%  middle   30.3%  short by over 20%:   32.9%
+  one ratio for everything       mean error   13.0%  middle   10.1%  short by over 20%:    8.5%
+  TruePace                       mean error   12.3%  middle    9.9%  short by over 20%:    7.7%
+  80% range held the real hours   93.3%, half of its width   29.5%; over the 1-in-5 line   11.8%
+
+Spread mostly the firm, 20 past jobs
+  starting times as they are     mean error   29.8%  middle   23.5%  short by over 20%:   33.8%
+  your own square feet an hour   mean error   34.7%  middle   27.2%  short by over 20%:   30.1%
+  your job nearest in size       mean error   41.4%  middle   31.8%  short by over 20%:   32.9%
+  one ratio for everything       mean error   13.1%  middle   10.5%  short by over 20%:    8.5%
+  TruePace                       mean error   11.7%  middle    9.6%  short by over 20%:    6.3%
+  80% range held the real hours   92.3%, half of its width   26.3%; over the 1-in-5 line   11.8%
+
+Spread even, 0 past jobs
+  starting times as they are     mean error   25.5%  middle   21.5%  short by over 20%:   35.3%
+  one ratio for everything       mean error   25.5%  middle   21.5%  short by over 20%:   35.3%
+  TruePace                       mean error   25.5%  middle   21.5%  short by over 20%:   35.3%
+  80% range held the real hours   84.2%, half of its width   49.9%; over the 1-in-5 line   25.4%
+
+Spread even, 1 past jobs
+  starting times as they are     mean error   27.6%  middle   22.5%  short by over 20%:   35.9%
+  your own square feet an hour   mean error   56.1%  middle   39.6%  short by over 20%:   37.3%
+  your job nearest in size       mean error   56.1%  middle   39.6%  short by over 20%:   37.3%
+  one ratio for everything       mean error   28.0%  middle   21.6%  short by over 20%:   25.2%
+  TruePace                       mean error   23.6%  middle   18.5%  short by over 20%:   26.1%
+  80% range held the real hours   83.0%, half of its width   41.2%; over the 1-in-5 line   23.2%
+
+Spread even, 3 past jobs
+  starting times as they are     mean error   25.5%  middle   21.1%  short by over 20%:   34.4%
+  your own square feet an hour   mean error   44.5%  middle   33.2%  short by over 20%:   32.6%
+  your job nearest in size       mean error   49.6%  middle   36.2%  short by over 20%:   34.1%
+  one ratio for everything       mean error   23.0%  middle   18.4%  short by over 20%:   21.3%
+  TruePace                       mean error   20.9%  middle   16.8%  short by over 20%:   22.6%
+  80% range held the real hours   83.0%, half of its width   36.4%; over the 1-in-5 line   21.4%
+
+Spread even, 5 past jobs
+  starting times as they are     mean error   26.0%  middle   22.7%  short by over 20%:   37.0%
+  your own square feet an hour   mean error   41.1%  middle   31.7%  short by over 20%:   33.5%
+  your job nearest in size       mean error   50.2%  middle   35.9%  short by over 20%:   35.5%
+  one ratio for everything       mean error   20.4%  middle   16.3%  short by over 20%:   18.2%
+  TruePace                       mean error   19.5%  middle   16.0%  short by over 20%:   19.9%
+  80% range held the real hours   83.0%, half of its width   34.3%; over the 1-in-5 line   20.6%
+
+Spread even, 10 past jobs
+  starting times as they are     mean error   25.7%  middle   21.2%  short by over 20%:   34.5%
+  your own square feet an hour   mean error   38.6%  middle   30.6%  short by over 20%:   32.1%
+  your job nearest in size       mean error   45.8%  middle   34.9%  short by over 20%:   35.1%
+  one ratio for everything       mean error   19.4%  middle   14.8%  short by over 20%:   15.0%
+  TruePace                       mean error   18.9%  middle   14.4%  short by over 20%:   16.2%
+  80% range held the real hours   81.8%, half of its width   31.9%; over the 1-in-5 line   18.2%
+
+Spread even, 20 past jobs
+  starting times as they are     mean error   26.0%  middle   21.8%  short by over 20%:   35.4%
+  your own square feet an hour   mean error   37.4%  middle   29.0%  short by over 20%:   30.4%
+  your job nearest in size       mean error   47.2%  middle   35.1%  short by over 20%:   34.8%
+  one ratio for everything       mean error   19.0%  middle   14.9%  short by over 20%:   16.0%
+  TruePace                       mean error   18.3%  middle   14.4%  short by over 20%:   16.4%
+  80% range held the real hours   79.3%, half of its width   29.1%; over the 1-in-5 line   21.1%
+
+Spread mostly the building, 0 past jobs
+  starting times as they are     mean error   22.9%  middle   20.1%  short by over 20%:   34.9%
+  one ratio for everything       mean error   22.9%  middle   20.1%  short by over 20%:   34.9%
+  TruePace                       mean error   22.9%  middle   20.1%  short by over 20%:   34.9%
+  80% range held the real hours   87.8%, half of its width   49.9%; over the 1-in-5 line   23.9%
+
+Spread mostly the building, 1 past jobs
+  starting times as they are     mean error   23.7%  middle   19.6%  short by over 20%:   33.5%
+  your own square feet an hour   mean error   60.3%  middle   41.7%  short by over 20%:   37.6%
+  your job nearest in size       mean error   60.3%  middle   41.7%  short by over 20%:   37.6%
+  one ratio for everything       mean error   33.1%  middle   24.7%  short by over 20%:   27.3%
+  TruePace                       mean error   24.6%  middle   19.5%  short by over 20%:   27.7%
+  80% range held the real hours   80.0%, half of its width   41.0%; over the 1-in-5 line   24.3%
+
+Spread mostly the building, 3 past jobs
+  starting times as they are     mean error   22.9%  middle   19.2%  short by over 20%:   33.0%
+  your own square feet an hour   mean error   47.3%  middle   35.1%  short by over 20%:   32.8%
+  your job nearest in size       mean error   53.9%  middle   38.0%  short by over 20%:   34.6%
+  one ratio for everything       mean error   27.2%  middle   21.3%  short by over 20%:   23.8%
+  TruePace                       mean error   23.9%  middle   18.9%  short by over 20%:   24.5%
+  80% range held the real hours   77.4%, half of its width   36.8%; over the 1-in-5 line   23.8%
+
+Spread mostly the building, 5 past jobs
+  starting times as they are     mean error   23.0%  middle   20.0%  short by over 20%:   35.4%
+  your own square feet an hour   mean error   43.5%  middle   33.0%  short by over 20%:   33.8%
+  your job nearest in size       mean error   55.5%  middle   38.5%  short by over 20%:   36.1%
+  one ratio for everything       mean error   24.0%  middle   19.0%  short by over 20%:   21.6%
+  TruePace                       mean error   22.4%  middle   18.3%  short by over 20%:   23.6%
+  80% range held the real hours   78.6%, half of its width   35.1%; over the 1-in-5 line   24.1%
+
+Spread mostly the building, 10 past jobs
+  starting times as they are     mean error   22.8%  middle   18.6%  short by over 20%:   32.1%
+  your own square feet an hour   mean error   41.0%  middle   31.7%  short by over 20%:   32.6%
+  your job nearest in size       mean error   50.0%  middle   36.6%  short by over 20%:   35.1%
+  one ratio for everything       mean error   22.9%  middle   17.5%  short by over 20%:   18.5%
+  TruePace                       mean error   22.2%  middle   17.0%  short by over 20%:   19.9%
+  80% range held the real hours   78.2%, half of its width   33.4%; over the 1-in-5 line   20.9%
+
+Spread mostly the building, 20 past jobs
+  starting times as they are     mean error   23.1%  middle   19.9%  short by over 20%:   34.2%
+  your own square feet an hour   mean error   39.4%  middle   30.3%  short by over 20%:   31.3%
+  your job nearest in size       mean error   51.2%  middle   36.0%  short by over 20%:   35.6%
+  one ratio for everything       mean error   22.2%  middle   16.8%  short by over 20%:   19.1%
+  TruePace                       mean error   21.6%  middle   16.9%  short by over 20%:   19.7%
+  80% range held the real hours   75.0%, half of its width   31.4%; over the 1-in-5 line   22.9%
