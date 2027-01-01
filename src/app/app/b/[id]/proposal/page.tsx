@@ -18,7 +18,7 @@ export default async function Page({ params }: PageProps<"/app/b/[id]/proposal">
     <div className="offer">
       <div className="side">
         {p && s && <section aria-labelledby="cu"><h2 id="cu">Proposal {p.number}: {WORD[p.state].toLowerCase()}</h2>
-          {p.state === "question" && <blockquote><p>{p.answer_note}</p><footer>{p.answer_name}</footer></blockquote>}{p.state === "accepted" && <p>Accepted by {p.answer_name} on {date(p.answered_at!)}.{p.answer_note && ` "${p.answer_note}"`}</p>}
+          {p.state === "question" && <blockquote><p>{p.answer_note}</p><footer>{p.answer_name}</footer></blockquote>}{p.state === "accepted" && <p>Accepted by {p.answer_name} on {date(p.answered_on!)}.{p.answer_note && ` "${p.answer_note}"`}</p>}
           <p className="acts"><a className="button" href={`/api/proposals/${p.id}/file`} download>Download the PDF</a>{live && <a className="button plain" href={mail}>Write the email</a>}</p>
           {live && <><h3>A link your customer can answer</h3><p>They see the proposal below, never your hours, wage or margin. They can accept it or ask a question.</p><ShareLink kind="proposal" id={p.id} link={getShare(ws, "proposal", p.id)} />
             <h3>They told you in person?</h3><p className="acts"><Do path={`/api/proposals/${p.id}`} method="PATCH" body={{ do: "won" }} confirm={`Mark proposal ${p.number} as accepted? ${b.name} becomes a job at ${usd(p.price_cents)} a month.`}>They said yes</Do><Do path={`/api/proposals/${p.id}`} method="PATCH" body={{ do: "withdraw" }} confirm={`Withdraw proposal ${p.number}? Its link stops working for an answer.`}>Withdraw it</Do></p></>}

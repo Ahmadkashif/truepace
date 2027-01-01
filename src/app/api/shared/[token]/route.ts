@@ -4,7 +4,7 @@ import { Answer, answerProposal, shownOf } from "@/product/offer";
 import { proposalPdf } from "@/product/paper";
 import type { ProposalRow } from "@/product/store";
 /** The customer's copy, as a file. */
-export const GET = visitor<ProposalRow>("proposal", async ({ visit: { row: p } }) => new Response(await proposalPdf(p.number, shownOf(p), p.state === "accepted" ? { name: p.answer_name!, at: p.answered_at! } : undefined), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="proposal-${p.number}.pdf"`, "cache-control": "no-store" } }));
+export const GET = visitor<ProposalRow>("proposal", async ({ visit: { row: p } }) => new Response(await proposalPdf(p.number, shownOf(p), p.state === "accepted" ? { name: p.answer_name!, on: p.answered_on! } : undefined), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="proposal-${p.number}.pdf"`, "cache-control": "no-store" } }));
 /** The customer's answer: yes, or a question. */
 export const POST = visitor<ProposalRow>("proposal", async ({ visit, body }) => {
   const a = await body(Answer), zone = (db().prepare("select timezone from shop where workspace_id = ?").get(visit.workspaceId) as { timezone: string } | undefined)?.timezone ?? "America/New_York";

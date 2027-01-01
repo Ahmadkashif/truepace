@@ -6,6 +6,7 @@ import { env } from "@/server/env";
 import { pageWorkspace } from "@/server/page";
 import { standing, usage } from "@/server/plans";
 import { workspacesOf } from "@/server/workspace";
+import { dayOf } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Workspace" };
 
@@ -54,7 +55,7 @@ export default async function Page() {
 
       <section aria-labelledby="plan">
         <h2 id="plan">Plan</h2>
-        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${s.trialEndsAt.slice(0, 10)}`}{s.state === "ended" && ", ended"}</p>
+        <p>{s.plan.name}{s.state === "trial" && s.billing && ` until ${dayOf(ws, s.trialEndsAt)}`}{s.state === "ended" && ", ended"}</p>
         <ul>{usage(ws.id).filter((u) => u.name !== "storageMb").map((u) => <li key={u.name} className="meter"><span>{u.name === "members" ? "People" : "Bids in the last 30 days"}: {Math.ceil(u.used)} of {u.max}</span><progress aria-hidden="true" value={u.used} max={u.max} /></li>)}</ul>
         {!s.billing && <p>You can use everything in the free trial for now. There is nothing to pay.</p>}
         {owner && s.billing && (s.state === "paid"

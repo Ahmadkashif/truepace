@@ -32,11 +32,12 @@ export function makeProposal(ws: Actor & { name: string }, id: string, given: z.
 export const proposalsOf = (data: Scoped, building?: string) => data.list<ProposalRow>("proposal", { where: building ? { building_id: building } : {}, order: "number", desc: true, limit: 100_000 });
 /** The one that a job runs on: the last one that was accepted. */
 export const agreed = (ps: ProposalRow[], building: string) => ps.find(p => p.building_id === building && p.state === "accepted");
+const zoneOf = (workspace: string) => (db().prepare("select timezone from shop where workspace_id = ?").get(workspace) as { timezone: string } | undefined)?.timezone ?? "America/New_York";
 /** A yes makes the building a job at that price. */
 export function win(workspace: string, p: ProposalRow, by: string, note = "") {
   db().transaction(() => {
     db().prepare("update proposal set state = 'closed' where workspace_id = ? and building_id = ? and id <> ? and state in ('open', 'question')").run(workspace, p.building_id, p.id);
-    db().prepare("update proposal set state = 'accepted', answer_name = ?, answer_note = ?, answered_at = ? where id = ? and workspace_id = ?").run(by, note, nowIso(), p.id, workspace);
+    db().prepare("update proposal set state = 'accepted', answer_name = ?, answer_note = ?, answered_at = ?, answered_on = ? where id = ? and workspace_id = ?").run(by, note, nowIso(), today(zoneOf(workspace)), p.id, workspace);
     db().prepare("update building set stage = 'job', price_cents = ? where id = ? and workspace_id = ?").run(p.price_cents, p.building_id, workspace);
   })();
 }
@@ -44,5 +45,5 @@ export const Answer = z.object({ answer: z.enum(["yes", "question"]), name: z.st
 export function answerProposal(workspace: string, p: ProposalRow, a: z.infer<typeof Answer>, zone: string) {
   if (p.state === "accepted") throw new Oops(409, "This proposal has been accepted already."); if (p.state === "replaced") throw new Oops(409, "There is a newer version of this proposal. Ask for its link."); if (p.state === "closed") throw new Oops(409, "This proposal is closed. Ask for a new one.");
   if (a.answer === "yes") { if (shownOf(p).until < today(zone)) throw new Oops(409, "This price has run out. Ask for a new one."); win(workspace, p, a.name, a.note); }
-  else db().prepare("update proposal set state = 'question', answer_name = ?, answer_note = ?, answered_at = ? where id = ? and workspace_id = ?").run(a.name, a.note, nowIso(), p.id, workspace);
+  else db().prepare("update proposal set state = 'question', answer_name = ?, answer_note = ?, answered_at = ?, answered_on = ? where id = ? and workspace_id = ?").run(a.name, a.note, nowIso(), today(zone), p.id, workspace);
 }
