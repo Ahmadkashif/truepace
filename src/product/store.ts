@@ -8,7 +8,7 @@ import { ZONES } from "./clock.ts";
 export type Actor = { id: string; userName: string; data: Scoped; record: (action: string, subject?: string | null, before?: unknown, after?: unknown) => void };
 export type ShopRow = { id: string; timezone: string; wage: number | null; payroll: number; supplies: number; overhead: number; margin: number; setup: number; address: string; phone: string; email: string; terms: string; times: string };
 export type Stage = "bid" | "job" | "ended" | "lost";
-export type BuildingRow = { id: string; name: string; customer: string; email: string; address: string; note: string; stage: Stage; days: string; setup: number; hours_window: number; other_cents: number; other_name: string; wage: number | null; margin: number | null; own_cents: number | null; price_cents: number | null; teaches: number; created_at: string; updated_at: string };
+export type BuildingRow = { id: string; name: string; customer: string; email: string; address: string; note: string; stage: Stage; days: string; setup: number; hours_window: number; other_cents: number; other_name: string; wage: number | null; margin: number | null; own_cents: number | null; price_cents: number | null; teaches: number; finished_at: string | null; created_at: string; updated_at: string };
 export type RoomRow = { id: string; building_id: string; seq: number; body: string };
 export type WorkedRow = { id: string; building_id: string; week: string; minutes: number; by_name: string };
 export type TimingRow = { id: string; task: (typeof FLOOR_DO)[number] | (typeof EACH_DO)[number]; amount: number; crowd: 0 | 1 | 2 | 3; seconds: number; note: string; by_name: string; created_at: string };

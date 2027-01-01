@@ -93,6 +93,7 @@ test("a firm's first bid: costs, a job that teaches, the walk, the price, the cu
   await expect(theirs.getByRole("heading", { name: "Join Bright Side Cleaning" })).toBeVisible(); await checkPage(theirs);
   await theirs.getByLabel("Your name").fill("Guest"); await theirs.getByLabel("Password").fill(password); await theirs.getByRole("button", { name: "Create account and join" }).click();
   await theirs.waitForURL("**/app"); await expect(theirs.getByRole("link", { name: "Kestrel Court" }).first()).toBeVisible();
+  await theirs.getByRole("link", { name: "Kestrel Court" }).first().click(); await theirs.getByRole("link", { name: "Details" }).click(); await expect(theirs.getByText("A proposal for this building was accepted. Only an owner can delete it. Ask Owner.")).toBeVisible(); await expect(theirs.getByRole("button", { name: "Delete this building" })).toHaveCount(0); await checkPage(theirs);
   await theirs.goto("/app/costs"); await expect(theirs.getByText("Only an owner can change these.")).toBeVisible(); await theirs.goto("/app/settings"); await expect(theirs.getByRole("button", { name: "Delete workspace" })).toHaveCount(0); await theirs.context().close();
 
   // forget the password, come back, and the work is still there
