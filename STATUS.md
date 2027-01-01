@@ -15,13 +15,14 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 9 | After the win | `tests/api/bids.test.ts`, "hours over the bid are flagged with the money"; the browser journey |
 | 10 | Works for a stranger | `tests/e2e/journey.spec.ts` at 360 px and 1280 px, with axe on every page and with every form open |
 | 11 | Private | `tests/api/isolation.test.ts`, every address with an id; `tests/api/share.test.ts` for the customer's link |
+| 12 | An accepted proposal is safe | `tests/api/finished.test.ts`: once a proposal is accepted, only an owner can delete its building; the browser journey as a member |
 
 ## Test results
 Run on 2026-12-31 from a clean copy with a fresh install.
 
 | Test | Result |
 |---|---|
-| Engine and API, `npm test` | 95 passed in 14 files |
+| Engine and API, `npm test` | 97 passed in 15 files |
 | Browser, `npm run test:e2e` | 12 passed: 6 on a laptop, 6 on a 360 px phone |
 | Accessibility, axe WCAG 2.1 AA | nothing found, on every page and with every form open |
 | `npm audit` | 0 known problems |
