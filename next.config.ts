@@ -27,6 +27,8 @@ export default {
   experimental: { agentUpgrade: false },
   // Lets tests build and run beside a development server.
   distDir: process.env.NEXT_DIST ?? ".next",
+  // Sends the title with the page and not a moment later, so a screen reader always has one.
+  htmlLimitedBots: /.*/,
   headers: async () => [{
     // Files a customer uploaded carry their own, stricter policy.
     source: "/((?!api/files/).*)",
