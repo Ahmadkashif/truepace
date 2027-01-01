@@ -12,7 +12,7 @@ export type BuildingRow = { id: string; name: string; customer: string; email: s
 export type RoomRow = { id: string; building_id: string; seq: number; body: string };
 export type WorkedRow = { id: string; building_id: string; week: string; minutes: number; by_name: string };
 export type TimingRow = { id: string; task: (typeof FLOOR_DO)[number] | (typeof EACH_DO)[number]; amount: number; crowd: 0 | 1 | 2 | 3; seconds: number; note: string; by_name: string; created_at: string };
-export type ProposalRow = { id: string; building_id: string; number: number; state: "open" | "accepted" | "question" | "replaced" | "closed"; shown: string; inside: string; price_cents: number; made_by: string; answer_name: string | null; answer_note: string | null; answered_at: string | null; created_at: string };
+export type ProposalRow = { id: string; building_id: string; number: number; state: "open" | "accepted" | "question" | "replaced" | "closed"; shown: string; inside: string; price_cents: number; made_by: string; answer_name: string | null; answer_note: string | null; answered_at: string | null; /** The day of the answer, by the firm's clock. */ answered_on: string | null; created_at: string };
 
 export const all = { limit: 100_000 };
 export const shopOf = (data: Scoped): ShopRow => data.list<ShopRow>("shop")[0] ?? data.insert<ShopRow>("shop", { terms: TERMS });

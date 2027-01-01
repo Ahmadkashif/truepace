@@ -32,7 +32,7 @@ class Paper {
 }
 
 
-export async function proposalPdf(number: number, x: Shown, answer?: { name: string; at: string }): Promise<Uint8Array<ArrayBuffer>> {
+export async function proposalPdf(number: number, x: Shown, answer?: { name: string; on: string }): Promise<Uint8Array<ArrayBuffer>> {
   const d = await Paper.start(`Cleaning proposal ${number}`, `${x.firm.name}, proposal ${number}, ${date(x.date)}`);
   d.p.drawRectangle({ x: 0, y: page[1] - 8, width: page[0], height: 8, color: SKY });
   d.text(`Cleaning for ${x.building}`, 0, 25, { bold: true }); d.y -= 4;
@@ -43,7 +43,7 @@ export async function proposalPdf(number: number, x: Shown, answer?: { name: str
   if (x.note) { d.room(50); d.y -= 6; d.put("Also agreed", 0, 13, { bold: true }); d.y -= 18; for (const l of x.note.split(/\n+/)) d.text(l, 0, 10); }
   if (x.terms) { d.room(70); d.y -= 8; d.put("Terms", 0, 13, { bold: true }); d.y -= 18; for (const l of x.terms.split(/\n+/)) { d.text(l, 0, 10); d.y -= 3; } }
   d.room(118); d.y -= 14;
-  if (answer) { d.text(`Accepted by ${answer.name} on ${date(answer.at)}, through the link that ${x.firm.name} sent.`, 0, 11, { bold: true }); d.y -= 6; }
+  if (answer) { d.text(`Accepted by ${answer.name} on ${date(answer.on)}, through the link that ${x.firm.name} sent.`, 0, 11, { bold: true }); d.y -= 6; }
   else { const half = W / 2 - 10; for (const [i, t] of [`For ${x.customer || "the customer"}`, `For ${x.firm.name}`].entries()) { const X = i * (half + 20); d.p.drawLine({ start: { x: M + X, y: d.y - 30 }, end: { x: M + X + half, y: d.y - 30 }, color: INK, thickness: 0.8 }); d.put(t, X, 9, { y: d.y - 42, width: half }); d.put("Name, signature and date", X, 8.5, { y: d.y - 54, width: half, color: SOFT }); } d.y -= 72; }
   d.text([x.firm.name, x.firm.address, x.firm.phone, x.firm.email].filter(Boolean).join(", "), 0, 9.5, { color: SOFT }); return d.done();
 }
