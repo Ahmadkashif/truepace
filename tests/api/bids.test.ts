@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { estimate, firmOf, track } from "@/product/estimate";
 import { scoped } from "@/server/scoped";
 import { agreed, insideOf, proposalsOf } from "@/product/offer";
-import { EACH_DO, FLOOR_DO, KINDS, kinds, usual } from "@/engine/work";
+import { answer, EACH_DO, FLOOR_DO, KINDS, kinds, type Room, toCount, usual } from "@/engine/work";
 import { ZONES } from "@/product/clock";
 import { pdfText } from "../pdf";
 import { Browser, join, signUp } from "./helpers";
@@ -61,10 +61,19 @@ test("every kind of room, floor, task, crowding, frequency and number of days gi
   const p = await signUp("All"); await wage(p);
   for (const floor of ["carpet", "hard", "none"] as const) { const id = await building(p, `Kinds ${floor}`, {}, kinds.map(k => { const items = Object.fromEntries(KINDS[k].ask.map(a => [a, 2])); return room(KINDS[k].name, { kind: k, floor, items, sqft: 400, tasks: usual(k, floor, items) }); })); expect(at(p.ws, id).money!.price).toBeGreaterThan(10000); const { proposal: q } = await p.ok("POST", `/api/buildings/${id}/proposal`, {}), text = await paper(await p.get(`/api/proposals/${q.id}/file`)); for (const k of kinds) expect(text, `${k} ${floor}`).toContain(KINDS[k].name); }
   const often = [{ per: "visit", n: 1 }, { per: "week", n: 1 }, { per: "week", n: 3 }, { per: "month", n: 1 }, { per: "month", n: 2 }, { per: "year", n: 1 }, { per: "year", n: 4 }], tasks = [...FLOOR_DO, ...EACH_DO];
-  const id = await building(p, "Tasks", {}, tasks.map((d, i) => room(`Room ${d}`, { floor: d === "vacuum" ? "carpet" : "hard", crowd: i % 4, items: (EACH_DO as readonly string[]).includes(d) ? { [d]: 3 } : {}, tasks: [{ do: d, often: often[i % often.length] }] })).concat([room("Own", { tasks: [{ do: "own", name: "Water the plants", minutes: 12, often: often[1] }] })])), { proposal: q } = await p.ok("POST", `/api/buildings/${id}/proposal`, {}), text = await paper(await p.get(`/api/proposals/${q.id}/file`)); for (const d of tasks) expect(text).toContain(`Room ${d}`); expect(text).toContain("Water the plants");
+  const id = await building(p, "Tasks", {}, tasks.map((d, i) => room(`Room ${d}`, { floor: d === "vacuum" ? "carpet" : "hard", crowd: i % 4, items: (EACH_DO as readonly string[]).includes(d) ? { [d]: 3 } : {}, tasks: [{ do: d, often: often[i % often.length] }], open: [] })).concat([room("Own", { tasks: [{ do: "own", name: "Water the plants", minutes: 12, often: often[1] }], open: [] })])), { proposal: q } = await p.ok("POST", `/api/buildings/${id}/proposal`, {}), text = await paper(await p.get(`/api/proposals/${q.id}/file`)); for (const d of tasks) expect(text).toContain(`Room ${d}`); expect(text).toContain("Water the plants");
   for (let n = 1; n <= 7; n++) { await p.ok("PATCH", `/api/buildings/${id}`, { days: Array.from({ length: n }, (_, i) => i) }); expect(at(p.ws, id).crew.nights).toHaveLength(n); }
   for (const [z] of ZONES) await p.ok("PATCH", "/api/shop", { timezone: z });
 }, 60_000);
+test("rooms with things still to count: no price, no proposal and no teaching until they are answered", async () => {
+  const p = await signUp(); await wage(p); const b = await building(p, "Pasted", {}, []), text = "Room,Type,Size,Floor\nWomen's restroom,Restroom,200,Tile\nOffice,Office,1200,Carpet"; await p.ok("POST", `/api/buildings/${b}/rooms`, { text, save: true });
+  const e = at(p.ws, b); expect(e.week.minutes).toBeGreaterThan(0); expect([e.money, e.suggested, e.bookPrice]).toEqual([null, null, null]); expect(e.open.map(o => o.room.name)).toEqual(["Women's restroom", "Office"]);
+  await p.ok("PATCH", `/api/buildings/${b}`, { own_price: 900 }); expect(at(p.ws, b).money).toBeNull(); await p.ok("PATCH", `/api/buildings/${b}`, { own_price: "" });
+  const no = await p.post(`/api/buildings/${b}/proposal`, {}); expect(no.status).toBe(400); expect((await no.json()).error).toMatch(/Women's restroom.*Office/);
+  await p.ok("PATCH", `/api/buildings/${b}`, { stage: "job" }); await p.ok("PUT", `/api/buildings/${b}/hours`, { week: "2026-11-02", hours: 20 }); expect(firmOf(scoped(p.ws)).pace.jobs).toBe(0);
+  const { rooms } = await p.ok("GET", `/api/buildings/${b}`), save = rooms.map((r: Room) => answer(r, Object.fromEntries(toCount(r).map(d => [d, 2])))); await p.ok("PUT", `/api/buildings/${b}/rooms`, { save });
+  expect(firmOf(scoped(p.ws)).pace.jobs).toBe(1); expect(at(p.ws, b).money!.price).toBeGreaterThan(0); await p.ok("POST", `/api/buildings/${b}/proposal`, {});
+});
 test("without a wage there is no price, and it says why", async () => { const p = await signUp(), id = await building(p, "A"), r = await p.post(`/api/buildings/${id}/proposal`, {}); expect([r.status, (await r.json()).error]).toEqual([400, expect.stringContaining("wage")]); expect(at(p.ws, id).money).toBeNull(); await wage(p); const e = await building(p, "Empty", {}, []); expect((await (await p.post(`/api/buildings/${e}/proposal`, {})).json()).error).toContain("room"); });
 test("your own starting times change the sums and can be put back; members can bid but not change the firm's figures", async () => {
   const p = await signUp(); await wage(p, { times: { vacuum: [10, 10, 10, 10], toilet: 60 } }); const id = await building(p, "A"); expect(at(p.ws, id).week.minutes).toBeCloseTo(296.5 - 54 - 40); await wage(p, { times: { vacuum: null, toilet: null } }); expect(at(p.ws, id).week.minutes).toBeCloseTo(296.5);

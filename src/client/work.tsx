@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CROWD, doName, EACH_DO, FLOOR_DO, isFloor, times } from "@/engine/work";
+import { CROWD, doName, EACH_DO, type EachDo, FLOOR_DO, isFloor, things, times } from "@/engine/work";
 import { Area, Counter, Days, daysIn, PasteList, Select } from "./fields";
 import { Field, Form } from "./form";
 import { send } from "./send";
@@ -96,6 +96,6 @@ export function TimesForm({ own, edit }: { own: Record<string, number | number[]
     </Form>
   );
 }
-type RoomSeen = { name: string; kind: string; count: number; sqft: number; floor: string; items: Record<string, number> };
-export const PasteRooms = ({ id }: { id: string }) => <PasteList<RoomSeen> path={`/api/buildings/${id}/rooms`} what={["room", "rooms"]} columns="Columns we understand: Room, Type, Qty, Sq ft (or Length and Width), Floor, and counts such as Toilets, Sinks, Desks and Trash cans. Only the room and its size are needed." example={"Room\tSq ft\tFloor\tToilets\nOpen office\t3,200\tCarpet\t\nMen's restroom\t180\tTile\t3"} look={r => <><b>{r.name}</b>{r.count > 1 && ` × ${r.count}`}, {r.sqft.toLocaleString("en-US")} sq ft {r.floor === "none" ? "" : r.floor}{Object.entries(r.items).map(([k, v]) => `, ${v} ${times.each[k as "bin"].one}${v === 1 ? "" : "s"}`)}</>} />;
-export const PasteHours = () => <PasteList<{ building: string; week: string; minutes: number }> path="/api/hours" what={["week", "weeks"]} columns="From your time clock or payroll: Building, Date and Hours, with a row for each shift. Clock in and Clock out work too, and so does one row for each week. The building names must match yours here. A week that you had already is replaced." example={"Building\tDate\tHours\nMill House\t11/2/2026\t3.5\nMill House\t11/3/2026\t3.25"} look={r => <><b>{r.building}</b>, week of {r.week}: {Math.round(r.minutes / 6) / 10} h</>} />;
+type RoomSeen = { name: string; kind: string; count: number; sqft: number; floor: string; items: Record<string, number>; open: EachDo[] };
+export const PasteRooms = ({ id }: { id: string }) => <PasteList<RoomSeen> path={`/api/buildings/${id}/rooms`} what={["room", "rooms"]} columns="Columns we understand: Room, Type, Qty, Sq ft (or Length and Width), Floor, and counts such as Toilets, Sinks, Desks and Trash cans. A price needs the size of every room and a count of what is in it. Write 0 where there is none. We ask for any count that is missing." example={"Room\tSq ft\tFloor\tDesks\tTrash cans\tToilets\tSinks\nOpen office\t3,200\tCarpet\t24\t10\t\t\nMen's restroom\t180\tTile\t\t1\t3\t2"} look={r => <><b>{r.name}</b>{r.count > 1 && ` × ${r.count}`}, {r.sqft.toLocaleString("en-US")} sq ft {r.floor === "none" ? "" : r.floor}{Object.entries(r.items).map(([k, v]) => `, ${v} ${times.each[k as "bin"].one}${v === 1 ? "" : "s"}`)}{r.open.length > 0 && <small>Still to count: {things(r.open)}</small>}</>} />;
+export const PasteHours = () => <PasteList<{ building: string; week: string; minutes: number }> path="/api/hours" what={["week", "weeks"]} columns="From your time clock or payroll: Building, Date and Hours, with a row for each shift. Clock in and Clock out work too, and so does one row for each week. The building names must match yours here. A week with a day missing is left out. A week that you had already is replaced." example={"Building\tDate\tHours\nMill House\t11/2/2026\t3.5\nMill House\t11/3/2026\t3.25"} look={r => <><b>{r.building}</b>, week of {r.week}: {Math.round(r.minutes / 6) / 10} h</>} />;

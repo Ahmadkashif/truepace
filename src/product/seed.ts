@@ -8,7 +8,7 @@ import { type BuildingRow, engineOf, saveRooms, shopOf } from "./store.ts";
 
 let n = 0;
 type Extra = { count?: number; floor?: Floor; crowd?: 0 | 1 | 2 | 3; more?: Task[] };
-export const room = (name: string, kind: Kind, sqft: number, items: Partial<Record<EachDo, number>> = {}, { count = 1, floor = KINDS[kind].floor, crowd = KINDS[kind].crowd, more = [] }: Extra = {}): Room => ({ id: `r${++n}`, name, kind, count, sqft, floor, crowd, items, tasks: [...usual(kind, floor, items), ...more] });
+export const room = (name: string, kind: Kind, sqft: number, items: Partial<Record<EachDo, number>> = {}, { count = 1, floor = KINDS[kind].floor, crowd = KINDS[kind].crowd, more = [] }: Extra = {}): Room => ({ id: `r${++n}`, name, kind, count, sqft, floor, crowd, items, tasks: [...usual(kind, floor, items), ...more], open: [] });
 const wc = (name: string, toilet: number, urinal: number, sink: number, count = 1) => room(name, "restroom", 60 + 40 * toilet, { toilet, sink, mirror: sink, towel: 2, bin: 1, ...(urinal && { urinal }) }, { count });
 const strip: Task = { do: "strip", often: { per: "year", n: 1 } }, buff: Task = { do: "buff", often: { per: "month", n: 1 } };
 

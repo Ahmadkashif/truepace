@@ -2,7 +2,7 @@
 import { type Crew, crew } from "../engine/crew.ts";
 import { type Guess, guess, learn, type Pace, type Seen } from "../engine/pace.ts";
 import { at, chanceOfLoss, type Costs, evenAt, type Money, monthly, priceFor } from "../engine/price.ts";
-import { area, type Changed, isFloor, type Line, lines, load, type Load, minutesOnce, regular, type Room, zero, groupOf, total } from "../engine/work.ts";
+import { area, type Changed, isFloor, type Line, lines, load, type Load, minutesOnce, regular, type Room, toCount, zero, groupOf, total, type EachDo } from "../engine/work.ts";
 import type { Scoped } from "../server/scoped.ts";
 import { all, type BuildingRow, changedOf, costsOf, daysOf, engineOf, type RoomRow, type ShopRow, shopOf, type TimingRow, type WorkedRow } from "./store.ts";
 
@@ -15,25 +15,27 @@ export function timedLoad(t: Pick<TimingRow, "task" | "amount" | "crowd">, own: 
   const r: Room = { id: "", name: "", kind: "open", count: 1, sqft: isFloor(t.task) ? t.amount : 0, floor: "none", crowd: t.crowd, items: isFloor(t.task) ? {} : { [t.task]: t.amount }, tasks: [] };
   return { ...zero(), [groupOf(t.task)]: minutesOnce(r, { do: t.task, often: { per: "visit", n: 1 } }, own) };
 }
-export interface Job { b: BuildingRow; rooms: Room[]; lines: Line[]; base: Load; /** minutes of an ordinary week at the starting times */ book: number; worked: WorkedRow[]; week: number; sqft: number; counts: boolean }
+export interface Job { b: BuildingRow; rooms: Room[]; lines: Line[]; base: Load; /** minutes of an ordinary week at the starting times */ book: number; worked: WorkedRow[]; week: number; sqft: number; counts: boolean; open: Open[] }
+/** A room with things in it that nobody has counted yet. */
+export interface Open { room: Room; things: EachDo[] }
 export interface Firm { shop: ShopRow; own: Changed; pace: Pace; jobs: Job[]; timings: TimingRow[] }
 /** The firm as it stands: every building with hours teaches the pace, unless the owner left it out. */
 export function firmOf(data: Scoped): Firm {
   const shop = shopOf(data), own = changedOf(shop), rooms = new Map<string, Room[]>(), worked = new Map<string, WorkedRow[]>();
   for (const r of data.list<RoomRow>("room", { order: "seq", ...all })) rooms.set(r.building_id, [...(rooms.get(r.building_id) ?? []), { ...(JSON.parse(r.body) as Room), id: r.id.slice(r.building_id.length + 1) }]);
   for (const w of data.list<WorkedRow>("worked", { order: "week", desc: true, ...all })) worked.set(w.building_id, [...(worked.get(w.building_id) ?? []), w]);
-  const jobs = data.list<BuildingRow>("building", all).map((b): Job => { const rs = rooms.get(b.id) ?? [], ls = lines(engineOf(b, rs), own), base = load(regular(ls)), w = worked.get(b.id) ?? [], book = total(base); return { b, rooms: rs, lines: ls, base, book, worked: w, week: usualWeek(w), sqft: area({ rooms: rs }), counts: !!b.teaches && w.length > 0 && rs.length > 0 && book > 0 }; });
+  const jobs = data.list<BuildingRow>("building", all).map((b): Job => { const rs = rooms.get(b.id) ?? [], open = rs.map(room => ({ room, things: toCount(room) })).filter(o => o.things.length > 0), ls = lines(engineOf(b, rs), own), base = load(regular(ls)), w = worked.get(b.id) ?? [], book = total(base); return { b, rooms: rs, lines: ls, base, book, worked: w, week: usualWeek(w), sqft: area({ rooms: rs }), counts: !!b.teaches && w.length > 0 && rs.length > 0 && book > 0 && !open.length, open }; });
   const timings = data.list<TimingRow>("timing", { desc: true, ...all });
   const seen: Seen[] = [...jobs.filter(j => j.counts).map(j => ({ base: j.base, took: j.week })), ...timings.map(t => ({ base: timedLoad(t, own), took: t.seconds / 60, timed: true }))];
   return { shop, own, pace: learn(seen), jobs, timings };
 }
-export interface Estimate { job: Job; /** all work, once a month and once a year included, minutes a week */ week: Guess; /** an ordinary week */ plain: Guess; hours: number; crew: Crew; costs: Costs | null; suggested: Money | null; money: Money | null; own: boolean; even: number; loss: number; bookPrice: Money | null }
+export interface Estimate { job: Job; /** Rooms to count first. While there are any, there is no price. */ open: Open[]; /** all work, once a month and once a year included, minutes a week */ week: Guess; /** an ordinary week */ plain: Guess; hours: number; crew: Crew; costs: Costs | null; suggested: Money | null; money: Money | null; own: boolean; even: number; loss: number; bookPrice: Money | null }
 export const upToDollar = (cents: number) => Math.ceil(cents / 100 - 1e-9) * 100;
 export function estimate(f: Firm, id: string): Estimate {
   const job = f.jobs.find(j => j.b.id === id)!, week = guess(f.pace, load(job.lines)), plain = guess(f.pace, job.base), hours = monthly(week.minutes), costs = costsOf(f.shop, job.b), other = job.b.other_cents / 100;
-  const some = costs && week.minutes > 0, price = (h: number) => at(upToDollar(priceFor(h, costs!, other).price), h, costs!, other), suggested = some ? price(hours) : null, bookPrice = some ? price(monthly(total(load(job.lines)))) : null;
+  const some = costs && week.minutes > 0 && !job.open.length, price = (h: number) => at(upToDollar(priceFor(h, costs!, other).price), h, costs!, other), suggested = some ? price(hours) : null, bookPrice = some ? price(monthly(total(load(job.lines)))) : null;
   const money = some ? (job.b.own_cents ? at(job.b.own_cents, hours, costs, other) : suggested) : null;
-  return { job, week, plain, hours, crew: crew(job.lines, daysOf(job.b), job.b.hours_window, f.pace), costs, suggested, money, own: !!job.b.own_cents, even: money ? evenAt(money.price, costs!, other) : 0, loss: money ? chanceOfLoss(week, money.price, costs!, other) : 0, bookPrice };
+  return { job, open: job.open, week, plain, hours, crew: crew(job.lines, daysOf(job.b), job.b.hours_window, f.pace), costs, suggested, money, own: !!job.b.own_cents, even: money ? evenAt(money.price, costs!, other) : 0, loss: money ? chanceOfLoss(week, money.price, costs!, other) : 0, bookPrice };
 }
 export interface Track { /** what we said an ordinary week takes */ said: number; now: number; over: number; weeks: number; flag: boolean; extra: number; left: Money | null; fair: Money | null }
 /** A job you clean, against what the bid said. Flagged when the last weeks run more than a tenth over. */

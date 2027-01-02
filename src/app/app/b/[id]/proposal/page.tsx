@@ -9,6 +9,7 @@ import type { BuildingRow } from "@/product/store";
 import { pageWorkspace } from "@/server/page";
 import { getShare } from "@/server/share";
 import { Paper } from "@/ui/paper";
+import { ToCountFirst } from "@/ui/to-count";
 export const metadata: Metadata = { title: "Proposal" };
 const WORD = { open: "With the customer", question: "They asked something", accepted: "Accepted", replaced: "Replaced by a newer one", closed: "Closed" };
 export default async function Page({ params }: PageProps<"/app/b/[id]/proposal">) {
@@ -25,7 +26,7 @@ export default async function Page({ params }: PageProps<"/app/b/[id]/proposal">
           {p.state === "accepted" && <p><Link href={`/app/b/${id}/hours`}>Add the hours it really takes</Link></p>}
         </section>}
         {e.money ? <section aria-labelledby="mk"><h2 id="mk">{p ? "Make a new version" : "Make the proposal"}</h2><p>It uses the rooms and the price as they stand now, {usd(e.money.price)} a month.{live && " The one that is out is replaced."}</p>{!b.customer && <p>No customer is named yet. <Link href={`/app/b/${id}/details`}>Add the customer</Link></p>}<ProposalForm id={id} again={!!p} /></section>
-          : <p className="empty">{e.week.minutes ? <><Link href="/app/costs">Type the wage you pay</Link> first. Then there is a price to propose.</> : <><Link href={`/app/b/${id}`}>Add a room</Link> with work in it first.</>}</p>}
+          : e.open.length ? <ToCountFirst id={id} open={e.open} /> : <p className="empty">{e.week.minutes ? <><Link href="/app/costs">Type the wage you pay</Link> first. Then there is a price to propose.</> : <><Link href={`/app/b/${id}`}>Add a room</Link> with work in it first.</>}</p>}
         {ps.length > 1 && <section><h2>Earlier versions</h2><ul className="plainlist">{ps.filter(x => x.id !== p.id).map(x => <li key={x.id}><a href={`/api/proposals/${x.id}/file`} download>Proposal {x.number}</a>, {usd(x.price_cents)}, {WORD[x.state].toLowerCase()}</li>)}</ul></section>}
       </div>
       {s && <Paper s={s} number={p.number} />}
