@@ -23,7 +23,7 @@ export interface Task { do: Do; often: Often; /** for "own": name and minutes fo
 export type Floor = "carpet" | "hard" | "none";
 export type Crowd = 0 | 1 | 2 | 3;
 export const CROWD = ["Open", "A little furniture", "Furnished", "Crowded"] as const;
-export interface Room { id: string; name: string; kind: Kind; /** how many rooms just like this one */ count: number; sqft: number; floor: Floor; crowd: Crowd; items: Partial<Record<EachDo, number>>; tasks: Task[] }
+export interface Room { id: string; name: string; kind: Kind; /** how many rooms just like this one */ count: number; sqft: number; floor: Floor; crowd: Crowd; items: Partial<Record<EachDo, number>>; tasks: Task[]; /** Things nobody has said a number for yet. None of them is taken as zero. */ open?: EachDo[] }
 export interface Building { nights: number; setup: number; rooms: Room[] }
 /** Your own number for a starting time: minutes for 1,000 sq ft (four levels) or seconds for one. */
 export type Changed = Partial<Record<FloorDo, [number, number, number, number]>> & Partial<Record<EachDo, number>>;
@@ -52,6 +52,22 @@ export const fits = (d: Do, floor: Floor) => !isFloor(d) || (floor === "carpet" 
 /** The usual tasks for a kind of room: those that suit its floor and the things that are in it. */
 export function usual(kind: Kind, floor: Floor, items: Room["items"]): Task[] {
   return (KINDS[kind] as K).tasks.filter(t => fits(t.do, floor) && (!isEach(t.do) || (items[t.do] ?? 0) > 0)).map(t => ({ do: t.do, often: { ...t.often } }));
+}
+
+export const many = (d: EachDo) => `${times.each[d].one}s`;
+/** "toilets, sinks and bins" */
+export const things = (ds: EachDo[]) => ds.map(many).join(", ").replace(/, ([^,]+)$/, " and $1");
+/** What still has to be counted before there is a price. A room without `open` is asked about when nothing in it was counted. */
+export function toCount(r: Pick<Room, "kind" | "items" | "open">): EachDo[] {
+  const ask = KINDS[r.kind].ask as readonly EachDo[], counted = (d: EachDo) => (r.items[d] ?? 0) > 0;
+  return r.open ? r.open.filter(d => !counted(d)) : ask.some(counted) ? [] : [...ask];
+}
+/** Puts counts in a room, with the usual work for them. 0 means there are none; what is not in `given` stays a question. */
+export function answer(r: Room, given: Room["items"]): Room {
+  const items = { ...r.items }, open = toCount(r).filter(d => given[d] === undefined), order = (KINDS[r.kind] as K).tasks.map(t => t.do), at = (t: Task) => (order.includes(t.do) ? order.indexOf(t.do) : order.length);
+  for (const [d, n] of Object.entries(given) as [EachDo, number][]) if (n > 0) items[d] = n; else delete items[d];
+  const more = usual(r.kind, r.floor, items).filter(t => isEach(t.do) && (given[t.do] ?? 0) > 0 && !r.tasks.some(o => o.do === t.do));
+  return { ...r, items, open, tasks: [...r.tasks, ...more].sort((a, b) => at(a) - at(b)) };
 }
 
 export class Wrong extends Error {}

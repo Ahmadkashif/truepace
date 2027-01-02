@@ -34,7 +34,14 @@ test("a firm's first bid: costs, a job that teaches, the walk, the price, the cu
   await page.getByText("Paste a room list instead").click();
   await page.locator(".paste textarea").fill("Room\tSq ft\tFloor\tToilets\tSinks\tTrash cans\nOpen office\t3,200\tCarpet\t\t\t14\nWomen's restroom\t180\tTile\t3\t2\t1\nMystery\t100\t\t\t\t");
   await page.getByRole("button", { name: "Look at the list" }).click(); await expect(page.getByText(/what kind of room is "Mystery"/)).toBeVisible();
-  await page.getByRole("button", { name: "Add 2 rooms" }).click(); await expect(page.locator(".rooms > li")).toHaveCount(2);
+  await expect(page.locator(".seen")).toContainText("Still to count: urinals, mirrors and holders"); await page.getByRole("button", { name: "Add 2 rooms" }).click(); await expect(page.locator(".rooms > li")).toHaveCount(2);
+
+  // the list left counts out: no price and no teaching until they are answered
+  const count = page.locator(".tocount"); await expect(count.getByRole("heading", { name: "2 rooms need their counts before there is a price" })).toBeVisible(); await expect(sum(page)).not.toContainText("a month"); await checkPage(page);
+  const job = page.url(); await tab(page, "Price"); await expect(page.getByRole("heading", { name: "Count what is in 2 rooms first" })).toBeVisible(); await expect(page.locator("main")).not.toContainText("$"); await checkPage(page); await page.getByRole("link", { name: "Count them" }).click();
+  await count.getByLabel("Desks").fill("20"); await count.getByRole("button", { name: "Save the counts of Open office" }).click(); await expect(count.getByRole("heading", { name: /One room needs/ })).toBeVisible();
+  await count.getByLabel("Mirrors").fill("2"); await count.getByRole("button", { name: "There is none of the rest in Women's restroom" }).click(); await expect(count).toHaveCount(0); await expect(sum(page)).toContainText("a month"); await expect(sum(page)).toContainText("Saved"); await page.goto(job); await expect(count).toHaveCount(0);
+  await page.locator(".room").filter({ hasText: "Open office" }).click(); await expect(page.locator(".work")).toContainText("Dust desks"); await page.getByRole("button", { name: "Cancel" }).click();
 
   // the walk
   await page.goto("/app/new"); await page.getByLabel("Building name").fill("Kestrel Court"); await page.getByLabel("Customer").fill("Kestrel Partners"); await page.getByRole("button", { name: "Start the walk" }).click(); await page.waitForURL("**/app/b/*");
@@ -47,9 +54,9 @@ test("a firm's first bid: costs, a job that teaches, the walk, the price, the cu
 
   // a room in the basement, without a signal: kept, shown, and sent when it is back
   await page.context().setOffline(true);
-  await page.getByRole("button", { name: "Add a room" }).click(); await page.getByRole("button", { name: "Restroom", exact: true }).click(); await page.getByLabel("Length, feet").fill("12"); await page.getByLabel("Width, feet").fill("15"); await page.getByLabel("Toilets", { exact: true }).fill("4"); await page.getByRole("textbox", { name: "Rooms just like this" }).fill("2");
+  await page.getByRole("button", { name: "Add a room" }).click(); await page.getByRole("button", { name: "Restroom", exact: true }).click(); await page.getByLabel("Length, feet").fill("12"); await page.getByLabel("Width, feet").fill("15"); await expect(page.getByLabel("Toilets", { exact: true })).toHaveValue("0"); await page.getByLabel("Toilets", { exact: true }).fill("4"); await page.getByRole("button", { name: "Add this room" }).click(); await expect(page.getByText("Still to count: urinals, sinks, mirrors, holders and bins.")).toBeVisible(); for (const what of ["Sinks", "Mirrors", "Holders", "Bins"]) await page.getByLabel(what, { exact: true }).fill("1"); await page.getByRole("textbox", { name: "Rooms just like this" }).fill("2");
   await page.getByRole("combobox", { name: "Add a task" }).selectOption("own"); await page.getByRole("textbox", { name: "Your own task", exact: true }).fill("Refill the soap"); await page.getByLabel(/Minutes in one room/).fill("3");
-  await page.getByRole("button", { name: "Add this room" }).click(); await expect(sum(page)).toContainText("No signal"); await expect(page.getByText("Restroom × 2")).toBeVisible();
+  await page.getByRole("button", { name: "Add this room" }).click(); await expect(page.getByText("Still to count: urinals.")).toBeVisible(); await page.getByRole("button", { name: "Add this room" }).click(); await expect(sum(page)).toContainText("No signal"); await expect(page.getByText("Restroom × 2")).toBeVisible();
   await page.context().setOffline(false); await page.evaluate(() => dispatchEvent(new Event("online"))); await expect(sum(page)).toContainText("Saved"); expect(await sum(page).locator("b").last().innerText()).not.toBe(before);
   await page.reload(); await expect(page.locator(".rooms > li")).toHaveCount(2);
 

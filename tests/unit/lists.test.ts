@@ -16,3 +16,14 @@ test("a row for each week, and clock-in and clock-out over midnight", () => {
   expect(readHours("Job,Date,Clock in,Clock out\nPier 9,11/2/2026,10:30 PM,1:00 AM\nPier 9,11/4/2026,22:00,23:30", B, "2026-12-01").rows).toMatchObject([{ minutes: 240 }]); expect(readHours("Job,Hours\nPier 9,2", B, "2026-12-01").problems[0]).toContain("the date");
   for (const [s, m] of [["7.5", 450], ["7:30", 450], ["7h 30m", 450], ["45 min", 45], ["2 hrs", 120], ["", null], ["x", null]] as const) expect(minutes(s), s).toBe(m); expect(readDate("12/30", "2027-01-05")).toBe("2026-12-30"); expect(readDate("2/30/2026", "2026-12-01")).toBeNull();
 });
+test("a week with missing days is left out wherever it is in the sheet, and a day of 0 hours is a missing day", () => {
+  const sheet = (days: number[], zero: number[] = []) => ["Date,Site,Hours", ...days.map(d => `11/${d}/2026,Mill House,${zero.includes(d) ? 0 : 4}`)].join("\n"), full = [2, 3, 4, 5, 6, 16, 17, 18, 19, 20];
+  const mid = readHours(sheet([...full, 9, 11]), B, "2026-12-01"); expect(mid.rows.map(r => [r.week, r.minutes])).toEqual([["2026-11-02", 1200], ["2026-11-16", 1200]]); expect(mid.problems).toEqual([expect.stringContaining("week of 2026-11-09: only 2 of 5 days")]);
+  expect(readHours(sheet([...full, 9, 10, 11, 12]), B, "2026-12-01").problems[0]).toContain("only 4 of 5 days"); expect(readHours(sheet([...full, 9, 10, 11, 12, 13]), B, "2026-12-01")).toMatchObject({ rows: { length: 3 }, problems: [] });
+  expect(readHours(sheet([...full, 9, 10, 11, 12, 13], [10, 12, 13]), B, "2026-12-01").problems[0]).toContain("only 2 of 5 days");
+});
+test("counts that a pasted list doesn't give are kept as questions; 0 is an answer, an empty cell is not", () => {
+  const { rows, problems } = readRooms("Room\tType\tSize\tFloor\tToilets\tSinks\tTrash cans\nMen's restroom\tRestroom\t180\tTile\t3\t\t0\nFloor 2\tOpen office\t3200\tCarpet\t\t\t");
+  expect(problems).toEqual([]); expect(rows.map(r => r.open)).toEqual([["urinal", "sink", "mirror", "towel"], ["desk", "bin"]]); expect(rows[0].items).toEqual({ toilet: 3 });
+  expect(readRooms("Room,Size,Trash cans\nStore room,90,none").rows[0].open).toEqual([]); expect(readRooms("Room,Size\nLobby,0").problems[0]).toContain("size of 0");
+});

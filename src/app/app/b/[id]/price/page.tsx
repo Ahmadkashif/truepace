@@ -8,11 +8,13 @@ import { GROUP_NAME, GROUPS, load, total } from "@/engine/work";
 import { span } from "@/product/clock";
 import { estimate, firmOf, hrs, usd } from "@/product/estimate";
 import type { BuildingRow } from "@/product/store";
+import { ToCountFirst } from "@/ui/to-count";
 import { pageWorkspace } from "@/server/page";
 export const metadata: Metadata = { title: "Price" };
 export default async function Page({ params }: PageProps<"/app/b/[id]/price">) {
   const { id } = await params, ws = await pageWorkspace(); ws.data.get<BuildingRow>("building", id, "That building"); const f = firmOf(ws.data), e = estimate(f, id), b = e.job.b, m = e.money, named = (r: string) => e.job.rooms.find(x => x.id === r)?.name ?? "";
   if (!e.week.minutes) return <p className="empty">There is nothing to price yet. <Link href={`/app/b/${id}`}>Add a room</Link> with some work in it.</p>;
+  if (e.open.length) return <ToCountFirst id={id} open={e.open} />;
   const base = load(e.job.lines), book = total(base), taught = f.pace.jobs + f.pace.timed, H = (w: number) => Math.round(monthly(w)), lo = H(e.week.low), hi = H(e.week.high), top = Math.max(hi, e.even, monthly(book)) * 1.12, x = (h: number) => `${Math.min(100, (100 * h) / top)}%`;
   const parts: [string, number, string][] = m ? [["Wages and payroll costs", m.labor, "labor"], ["Supplies", m.supplies, "supplies"], ...(m.other ? [[b.other_name || "Other costs", m.other, "other"] as [string, number, string]] : []), ["Overhead", m.overhead, "over"], [m.profit < 0 ? "Loss" : "Yours", m.profit, "profit"]] : [];
   return (

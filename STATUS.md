@@ -1,6 +1,6 @@
 # Status
 
-Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
+Version 0.1, 2026-12-31, changed on January 2, 2027. Each acceptance criterion in `docs/PRODUCT.md`, with its proof.
 
 | # | What must be true | Proof |
 |---|---|---|
@@ -17,12 +17,17 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 11 | Private | `tests/api/isolation.test.ts`, every address with an id; `tests/api/share.test.ts` for the customer's link |
 | 12 | An accepted proposal is safe | `tests/api/finished.test.ts`: once a proposal is accepted, only an owner can delete its building; the browser journey as a member |
 
+## Changed on January 2, 2027
+- **Rooms without counts.** A pasted room list with no counts gave a price that was far too low and no warning. Now every count that the list leaves out is asked about, and there is no price, chance or proposal until each one is answered. 0 is an answer. The box for pasting says what a price needs. A room added by hand starts with nothing counted. Jobs with open questions don't teach the pace. `tests/unit/counts.test.ts`, `tests/unit/lists.test.ts`, `tests/api/bids.test.ts` and the browser journey.
+- **Weeks with missing days.** Only the first and last week of a time sheet were checked. Now any week with fewer worked days than the building has is left out and named. `tests/unit/lists.test.ts`.
+- No figure of the sample or of a building with counts changed.
+
 ## Test results
-Run on 2026-12-31 from a clean copy with a fresh install.
+The engine, API and browser tests ran again on January 2, 2027. The other lines are from 2026-12-31, from a clean copy with a fresh install.
 
 | Test | Result |
 |---|---|
-| Engine and API, `npm test` | 97 passed in 15 files |
+| Engine and API, `npm test` | 104 passed in 16 files |
 | Browser, `npm run test:e2e` | 12 passed: 6 on a laptop, 6 on a 360 px phone |
 | Accessibility, axe WCAG 2.1 AA | nothing found, on every page and with every form open |
 | `npm audit` | 0 known problems |
